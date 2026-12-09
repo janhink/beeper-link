@@ -23,7 +23,13 @@ if (/^beeper:\/\/[a-z-]+\//i.test(t)) {
   location.replace(t);
   // Zavření karty: prohlížeč ho povolí jen někdy (karta bez další historie, typicky otevřená z Notion).
   // Když se karta nezavře, zůstane zpráva s ručním odkazem.
-  setTimeout(function () { window.close(); }, 800);
+  // Nezavírá se na čas: první otevření má v Chrome potvrzovací dotaz „Otevřít Beeper?“ a zavřením karty by se zrušil.
+  // Zavře se až poté, co karta ztratí fokus (Beeper se otevřel) a zůstane bez něj.
+  var closeIfAway = function () {
+    setTimeout(function () { if (document.hidden || !document.hasFocus()) window.close(); }, 1200);
+  };
+  window.addEventListener("blur", closeIfAway);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) closeIfAway(); });
   setTimeout(function () { msg.textContent = "Beeper by se měl otevřít. Tuto kartu můžeš zavřít."; }, 1500);
 } else {
   msg.textContent = "Chybí nebo je neplatný odkaz na chat.";

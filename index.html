@@ -21,7 +21,10 @@ if (/^beeper:\/\/[a-z-]+\//i.test(t)) {
   var a = document.getElementById("link");
   a.href = t; a.hidden = false;
   location.replace(t);
-  setTimeout(function () { msg.textContent = "Pokud se Beeper neotevřel, klikni na odkaz níže."; }, 1500);
+  // Zavření karty: prohlížeč ho povolí jen někdy (karta bez další historie, typicky otevřená z Notion).
+  // Když se karta nezavře, zůstane zpráva s ručním odkazem.
+  setTimeout(function () { window.close(); }, 800);
+  setTimeout(function () { msg.textContent = "Beeper by se měl otevřít. Tuto kartu můžeš zavřít."; }, 1500);
 } else {
   msg.textContent = "Chybí nebo je neplatný odkaz na chat.";
 }

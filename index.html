@@ -25,11 +25,13 @@ if (/^beeper:\/\/[a-z-]+\//i.test(t)) {
   // Když se karta nezavře, zůstane zpráva s ručním odkazem.
   // Nezavírá se na čas: první otevření má v Chrome potvrzovací dotaz „Otevřít Beeper?“ a zavřením karty by se zrušil.
   // Zavře se až poté, co karta ztratí fokus (Beeper se otevřel) a zůstane bez něj.
-  var closeIfAway = function () {
-    setTimeout(function () { if (document.hidden || !document.hasFocus()) window.close(); }, 1200);
-  };
-  window.addEventListener("blur", closeIfAway);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) closeIfAway(); });
+  // Karta se zavře až ve chvíli, kdy se k ní uživatel po otevření Beeperu vrátí (byla skrytá, teď je zase vidět).
+  // Dotaz „Otevřít jinou aplikaci“ ani fokus karty tím nic nezruší.
+  var wasHidden = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) wasHidden = true;
+    else if (wasHidden) window.close();
+  });
   setTimeout(function () { msg.textContent = "Beeper by se měl otevřít. Tuto kartu můžeš zavřít."; }, 1500);
 } else {
   msg.textContent = "Chybí nebo je neplatný odkaz na chat.";
